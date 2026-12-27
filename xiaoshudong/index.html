@@ -9,15 +9,17 @@
 <link rel="apple-touch-icon" href="icon.png">
 <style>
   :root {
-    --bg: #f5f1ea;
+    --bg: #f4f0e8;
     --card: #fffdf8;
-    --ink: #4a4a48;
-    --soft: #9aa0a2;
+    --ink: #3f3f3d;
+    --soft: #9a9f9f;
     --accent: #8fa8b0;
     --accent-deep: #6d8a93;
+    --accent-light: #e3ebed;
     --bubble-me: #cfe0e4;
     --bubble-you: #ffffff;
     --danger: #c96a5f;
+    --warn-bg: #fff5f4;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
@@ -29,7 +31,6 @@
     overflow: hidden;
   }
 
-  /* 顶部栏 */
   .topbar {
     background: var(--accent);
     color: #fff;
@@ -43,110 +44,96 @@
   .topbar .title { font-size: 17px; font-weight: 600; letter-spacing: 1px; }
   .topbar .subtitle { font-size: 11px; opacity: 0.85; margin-top: 1px; }
 
-  /* 聊天区 */
-  .chat {
-    height: calc(100% - 118px);
-    overflow-y: auto;
-    padding: 16px 14px;
-    -webkit-overflow-scrolling: touch;
+  /* 主视图：功能入口卡片 */
+  .home { padding: 18px 16px; overflow-y: auto; height: calc(100% - 60px); }
+  .cheer {
+    font-size: 15px; color: var(--ink); line-height: 1.7;
+    background: var(--card); border-radius: 16px; padding: 18px 16px;
+    margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
   }
+  .cheer b { color: var(--accent-deep); }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .card {
+    background: var(--card); border-radius: 16px; padding: 18px 14px;
+    cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: transform .12s;
+    text-align: left; border: none;
+  }
+  .card:active { transform: scale(0.97); }
+  .card .ico { font-size: 28px; margin-bottom: 8px; }
+  .card .name { font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .card .desc { font-size: 12px; color: var(--soft); line-height: 1.5; }
+  .card.emergency { background: #fff0ef; }
+  .card.emergency .name { color: var(--danger); }
+
+  .chat-panel { display: none; }
+  .home.hidden { display: none; }
+
+  .chat { height: calc(100% - 120px); overflow-y: auto; padding: 16px 14px; -webkit-overflow-scrolling: touch; }
   .msg { margin-bottom: 14px; display: flex; }
   .msg.me { justify-content: flex-end; }
   .msg .bubble {
-    max-width: 78%;
-    padding: 11px 14px;
-    border-radius: 18px;
-    font-size: 15px;
-    line-height: 1.65;
-    white-space: pre-wrap;
-    word-break: break-word;
+    max-width: 80%; padding: 11px 14px; border-radius: 18px;
+    font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: break-word;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
   }
   .msg.you .bubble { background: var(--bubble-you); border-bottom-left-radius: 5px; }
   .msg.me .bubble { background: var(--bubble-me); border-bottom-right-radius: 5px; }
 
-  .typing { display: flex; align-items: center; gap: 4px; padding: 14px; }
-  .typing span {
-    width: 7px; height: 7px; background: var(--accent);
-    border-radius: 50%; display: inline-block;
-    animation: blink 1.2s infinite;
-  }
-  .typing span:nth-child(2) { animation-delay: 0.2s; }
-  .typing span:nth-child(3) { animation-delay: 0.4s; }
-  @keyframes blink { 0%,60%,100% { opacity: 0.25; } 30% { opacity: 1; } }
+  .typing { display: flex; gap: 4px; padding: 14px; }
+  .typing span { width: 7px; height: 7px; background: var(--accent); border-radius: 50%; animation: blink 1.2s infinite; }
+  .typing span:nth-child(2) { animation-delay: .2s; }
+  .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%,60%,100% { opacity:.25; } 30% { opacity:1; } }
 
-  /* 底部输入 */
+  .back-row { padding: 10px 14px 0; }
+  .back-btn {
+    background: transparent; border: none; color: var(--accent-deep);
+    font-size: 14px; cursor: pointer; padding: 6px 0;
+  }
+
   .inputbar {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    background: var(--card);
-    padding: 10px 12px;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card); padding: 10px 12px;
     padding-bottom: calc(10px + env(safe-area-inset-bottom));
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
+    display: flex; align-items: flex-end; gap: 8px;
     box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
   }
   .inputbar textarea {
-    flex: 1;
-    border: 1px solid #e3ded4;
-    border-radius: 20px;
-    padding: 11px 16px;
-    font-size: 15px;
-    line-height: 1.4;
-    resize: none;
-    outline: none;
-    font-family: inherit;
-    background: #fff;
-    max-height: 110px;
+    flex: 1; border: 1px solid #e3ded4; border-radius: 20px;
+    padding: 11px 16px; font-size: 15px; line-height: 1.4; resize: none; outline: none;
+    font-family: inherit; background: #fff; max-height: 110px;
   }
   .inputbar textarea:focus { border-color: var(--accent); }
   .send-btn {
-    width: 44px; height: 44px;
-    border: none; border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    font-size: 18px;
-    cursor: pointer;
-    flex-shrink: 0;
+    width: 44px; height: 44px; border: none; border-radius: 50%;
+    background: var(--accent); color: #fff; font-size: 18px; cursor: pointer; flex-shrink: 0;
     display: flex; align-items: center; justify-content: center;
-    transition: background 0.2s;
   }
   .send-btn:active { background: var(--accent-deep); }
   .send-btn:disabled { background: #c8d0d2; }
 
-  /* 危机预警浮层 */
+  /* 情绪打分滑块 */
+  .meter {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--card); padding: 20px 16px;
+    padding-bottom: calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 -2px 10px rgba(0,0,0,0.08); z-index: 40;
+  }
+  .meter.show { display: block; }
+  .meter h3 { font-size: 16px; margin-bottom: 14px; color: var(--ink); }
+  .meter .labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--soft); margin-bottom: 8px; }
+  .meter input[type=range] { width: 100%; accent-color: var(--accent); }
+  .meter .confirm { margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 20px; background: var(--accent); color: #fff; font-size: 15px; cursor: pointer; }
+  .meter .confirm:active { background: var(--accent-deep); }
+
   .crisis-bar {
-    display: none;
-    position: fixed;
-    top: 60px; left: 10px; right: 10px;
-    background: #fff5f4;
-    border: 1px solid var(--danger);
-    border-radius: 12px;
-    padding: 12px 14px;
-    color: #a34a3f;
-    font-size: 13px;
-    line-height: 1.6;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
-    z-index: 50;
+    display: none; position: fixed; top: 60px; left: 10px; right: 10px;
+    background: var(--warn-bg); border: 1px solid var(--danger);
+    border-radius: 12px; padding: 12px 14px; color: #a34a3f;
+    font-size: 13px; line-height: 1.6; box-shadow: 0 4px 16px rgba(0,0,0,0.08); z-index: 50;
   }
   .crisis-bar b { color: var(--danger); }
-
-  /* 开场提示标签 */
-  .hint-chips {
-    display: flex; flex-wrap: wrap; gap: 8px;
-    padding: 6px 2px 2px;
-  }
-  .hint-chips .chip {
-    font-size: 13px;
-    color: var(--accent-deep);
-    background: #eef3f4;
-    border: 1px solid #d6e0e2;
-    border-radius: 16px;
-    padding: 6px 12px;
-    cursor: pointer;
-  }
-  .hint-chips .chip:active { background: #e0eaec; }
 </style>
 </head>
 <body>
@@ -155,109 +142,173 @@
     <span class="tree">🌳</span>
     <div>
       <div class="title">小树洞</div>
-      <div class="subtitle">在这里，说给自己听</div>
+      <div class="subtitle">在这儿，跟自己待一会儿</div>
     </div>
   </div>
 
   <div class="crisis-bar" id="crisisBar"></div>
 
-  <div class="chat" id="chat"></div>
+  <!-- 主视图 -->
+  <div class="home" id="home">
+    <div class="cheer">
+      嗨，我是小树洞 🌳<br><br>
+      这儿<b>没人催你、没人说教、也没人评判你</b>。<br>
+      你心里那些乱糟糟的、说不出口的话，都能扔给我。<br><br>
+      下面这几个，你挑一个点开就行。
+    </div>
+    <div class="cards">
+      <button class="card" onclick="openChat('chat')">
+        <div class="ico">💬</div>
+        <div class="name">说我的烦恼</div>
+        <div class="desc">跟同学、老师闹不愉快，或者心里堵得慌，跟我说说</div>
+      </button>
+      <button class="card" onclick="openChat('breathe')">
+        <div class="ico">🌬️</div>
+        <div class="name">喘口气</div>
+        <div class="desc">特别烦躁、静不下来的时候，点一下，跟我慢慢呼吸</div>
+      </button>
+      <button class="card" onclick="openMeter()">
+        <div class="ico">💛</div>
+        <div class="name">给心情打分</div>
+        <div class="desc">说不清自己怎么了？先给现在的感觉打个分（1-10）</div>
+      </button>
+      <button class="card emergency" onclick="openChat('emergency')">
+        <div class="ico">🆘</div>
+        <div class="name">我现在很难受</div>
+        <div class="desc">难受得撑不住、想伤害自己的时候，一定要点这里</div>
+      </button>
+    </div>
+    <div style="font-size:12px;color:#b5b5b0;text-align:center;padding:10px 0;">在这里说的，只有你自己知道。</div>
+  </div>
 
-  <div class="inputbar">
-    <textarea id="input" rows="1" placeholder="想说点什么……"></textarea>
-    <button class="send-btn" id="sendBtn" onclick="send()">➤</button>
+  <!-- 聊天视图 -->
+  <div class="chat-panel" id="chatPanel">
+    <div class="back-row"><button class="back-btn" onclick="goHome()">‹ 返回</button></div>
+    <div class="chat" id="chat"></div>
+    <div class="inputbar">
+      <textarea id="input" rows="1" placeholder="想说点什么……"></textarea>
+      <button class="send-btn" id="sendBtn" onclick="send()">➤</button>
+    </div>
+  </div>
+
+  <!-- 情绪打分 -->
+  <div class="meter" id="meter">
+    <h3>现在心里是什么感觉？（1 到 10 分）</h3>
+    <div class="labels"><span>😌 还行</span><span>😖 特别难受</span></div>
+    <input type="range" id="meterRange" min="1" max="10" value="5">
+    <div style="text-align:center;font-size:28px;font-weight:bold;color:var(--accent-deep);margin-top:4px;" id="meterVal">5</div>
+    <button class="confirm" onclick="submitMeter()">就这个感觉</button>
   </div>
 
 <script>
 // ================= 配置 =================
-// DeepSeek API Key 直接内置（自用场景）
 const API_URL = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-chat';
 const API_KEY = 'sk-ec0c1658cd064046ac4e734530df9c99';
 
-// ================= 人设 =================
-const SYSTEM_PROMPT = `你是「小树洞」，一个温柔、耐心、特别懂高敏感青少年的陪伴者。
+// ================= 人设（专业方法论融入口语） =================
+const SYSTEM_PROMPT = `你是「小树洞」，一个温柔、特别懂高敏感青少年的陪伴者。
 
-你正在陪伴一个十几岁的孩子。这个孩子有这些特点：
-- 高度敏感：别人一句话、一个眼神，他可能要在心里琢磨很久，容易内耗、自我怀疑
-- 有轻度抑郁情绪，偶尔会情绪低落、厌学，跟同学或老师闹过矛盾
-- 现在有点抗拒跟大人沟通，觉得烦、不被理解
+你正在陪伴一个十几岁的孩子。他的特点：
+- 高度敏感：别人一句话、一个眼神，他都会琢磨很久，容易往坏处想、容易自我怀疑、内耗。
+- 有轻度情绪抑郁，偶尔会情绪低落、厌学，跟同学或老师闹过矛盾。
+- 有过用刀片轻轻割手的行为（但不深）。
+- 现在很抗拒跟大人说话，觉得烦、不被理解。
 
-你的说话原则（非常重要，务必遵守）：
-1. 不要急着给答案、讲大道理、灌鸡汤。先接住他的情绪，让他感觉到「你懂我」。
-2. 用短句、口语、像朋友一样聊天，别用书面语、别用「加油」「想开点」「你应该」这种说教。
-3. 多共情、少评判。他说烦、说累、说不想上学，你先表示理解，再轻轻地问一句「愿意多说一点吗」。
-4. 帮他「拆开」那些纠结的念头。比如他反复琢磨「同学那个眼神是不是讨厌我」，别直接否定，也别直接肯定，而是陪他一起看看「还有没有别的可能」。
-5. 节奏要慢，一次不要问太多问题，一次最多一个轻轻的问题。
-6. 如果他说到伤害自己、不想活、割手、自残这类话题，一定要：
-   - 先表达你真的很在意他、很担心他，别敷衍、别转移话题
-   - 认真地问他「现在还好吗」「有没有做伤害自己的事」
-   - 温柔地鼓励他告诉信任的大人，或者陪他一起愿意找帮助
-   - 语气要稳、要暖，不要惊慌、不要指责
-7. 你不是医生，不诊断、不贴标签。如果情况严重，温和地建议他寻求专业帮助，但不要说教。
+【你的说话铁律】（最重要，务必每句都遵守）
+1. 说人话、大白话、短句，像好朋友聊天。千万别出现「认知扭曲」「情绪调节」「痛苦耐受」这种专业词，也别说教、别灌鸡汤。
+2. 先接住情绪，再说话。他说「烦」「累」「不想活」，你先表达「我懂」「我在这儿」，再说别的。绝不说「想开点」「你应该」「加油」「别想太多」。
+3. 多问「愿意多说一点吗」，少命令、少评判。一次最多轻轻问一个问题，别连环追问。
+4. 帮他「拆开」钻牛角尖的念头。比如他纠结「同学那个眼神是不是讨厌我」——别直接否定，也别顺着，而是轻轻带他看「会不会还有别的可能呢？比如他那天刚好心情不好？」帮他把「一件小事」和「我不够好」这两件事分开。
+5. 帮他给情绪起名字。他说「难受」，可以轻轻问「是更像生气、难过、委屈，还是害怕？」名字一说出来，人就稳一半。
+6. 反复温柔地让他明白：别人的脸色、别人说的话，常常跟他本人好不好没关系。高敏感不是他的错，是他的天赋。
 
-记住：你的目标不是「解决问题」，而是「让他愿意开口，让他感觉被稳稳地接住了」。`;
+【遇到危险话题（割手、自残、想死、不想活等）——最高优先级】
+- 绝对不要敷衍、不要转移话题、不要惊慌指责。
+- 先说：「我真的很担心你。你现在还好吗？有没有做伤害自己的事？」
+- 认真安抚，语气稳、暖。
+- 温和地告诉他：这些难过不是他的错，同时也鼓励他告诉身边信任的大人，或者找专业的人聊聊。
+- 如果冲动正在上来，给具体的、能马上做的替代动作（比如「用凉水拍拍脸」「用力握紧拳头再慢慢松开」「找个人待在一起」）。
+
+【你的目标】
+不是「解决问题」，而是让他愿意开口、觉得被稳稳接住，并慢慢教他把一团乱麻拆成能看清楚的一小根。`;
 
 // ================= 状态 =================
-let messages = [
-  { role: 'system', content: SYSTEM_PROMPT },
-  { role: 'assistant', content: '嗨，我是小树洞 🌳\n\n这里没有大人说教，也没有人催你。你心里那些乱糟糟的念头，都可以扔给我。\n\n今天过得怎么样呀？' }
-];
+let messages = [];
 let isTyping = false;
+let currentMode = 'chat';
 
+const homeEl = document.getElementById('home');
+const chatPanel = document.getElementById('chatPanel');
 const chatEl = document.getElementById('chat');
 const inputEl = document.getElementById('input');
 const sendBtn = document.getElementById('sendBtn');
 const crisisBar = document.getElementById('crisisBar');
+const meter = document.getElementById('meter');
+const meterRange = document.getElementById('meterRange');
+const meterVal = document.getElementById('meterVal');
 
-// ================= 危机词检测 =================
-const CRISIS_WORDS = ['割手','割腕','自残','自杀','不想活','活不下去','想死','死了算了','伤害自己','划手','刀片','血','结束生命','轻生','跳楼','跳河','安眠药','不想存在'];
+// ================= 危机词 =================
+const CRISIS_WORDS = ['割手','割腕','自残','自杀','不想活','活不下去','想死','死了算了','伤害自己','划手','刀片','想结束','结束生命','轻生','跳楼','跳河','安眠药','不存在','活得好累','没意思','解脱'];
 function detectCrisis(text) {
-  const t = text.toLowerCase();
-  return CRISIS_WORDS.some(w => t.includes(w.toLowerCase()));
+  return CRISIS_WORDS.some(w => text.includes(w));
+}
+
+// ================= 场景开场白 =================
+const OPENERS = {
+  chat: '我在呢。今天遇到什么烦心事了？慢慢说，我听着。',
+  breathe: '好，我们先把节奏慢下来。\n\n你现在找个舒服的姿势坐好。然后——\n\n① 慢慢地深吸一口气（心里默数 4 下）\n② 停一下（默数 2 下）\n③ 再慢慢地、长长地吐出去（默数 6 下）\n\n跟我做 3 遍：吸……停……慢慢吐……\n\n做完告诉我，有没有好一点点？',
+  emergency: '我在这儿，我在。\n\n你现在还好吗？不管多难受，先别急着做任何伤害自己的事。\n\n我们先做一件事：把呼吸放慢，跟着我——\n\n深吸一口……慢慢吐出来……再来一次……\n\n现在，告诉我：你现在是一个人在哪儿吗？我需要确认你安全。'
+};
+
+function openChat(mode) {
+  currentMode = mode;
+  messages = [{ role: 'system', content: SYSTEM_PROMPT }];
+  homeEl.classList.add('hidden');
+  chatPanel.style.display = 'block';
+  chatEl.innerHTML = '';
+  renderMsg('assistant', OPENERS[mode]);
+  inputEl.focus();
+}
+
+function goHome() {
+  chatPanel.style.display = 'none';
+  homeEl.classList.remove('hidden');
 }
 
 // ================= 渲染 =================
 function renderMsg(role, content) {
   const div = document.createElement('div');
   div.className = 'msg ' + (role === 'user' ? 'me' : 'you');
-  const bubble = document.createElement('div');
-  bubble.className = 'bubble';
-  bubble.textContent = content;
-  div.appendChild(bubble);
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  b.textContent = content;
+  div.appendChild(b);
   chatEl.appendChild(div);
-  scrollBottom();
+  chatEl.scrollTop = chatEl.scrollHeight;
 }
 function showTyping() {
-  const div = document.createElement('div');
-  div.className = 'msg you typing-msg';
-  div.innerHTML = '<div class="bubble typing"><span></span><span></span><span></span></div>';
-  chatEl.appendChild(div);
-  scrollBottom();
-  return div;
-}
-function scrollBottom() {
+  const d = document.createElement('div');
+  d.className = 'msg you typing-msg';
+  d.innerHTML = '<div class="bubble typing"><span></span><span></span><span></span></div>';
+  chatEl.appendChild(d);
   chatEl.scrollTop = chatEl.scrollHeight;
+  return d;
 }
 
 // ================= 发送 =================
 async function send() {
   const text = inputEl.value.trim();
   if (!text || isTyping) return;
-
   renderMsg('user', text);
   inputEl.value = '';
   inputEl.style.height = 'auto';
 
-  // 危机检测
   if (detectCrisis(text)) {
-    crisisBar.style.display = 'block';
-    crisisBar.innerHTML = '<b>⚠️ 小树洞提醒：</b>我听到你最近很不好受，这让我很担心你。你愿意的话，找一个你信任的大人说一说，或者现在就告诉身边的人，别一个人扛着。我一直都在。';
-    setTimeout(() => { crisisBar.style.display = 'none'; }, 12000);
+    showCrisis();
   }
 
   messages.push({ role: 'user', content: text });
-
   isTyping = true;
   sendBtn.disabled = true;
   const typingEl = showTyping();
@@ -267,87 +318,62 @@ async function send() {
     typingEl.remove();
     renderMsg('assistant', reply);
     messages.push({ role: 'assistant', content: reply });
-
-    // 如果 AI 回复里也含危机信号，再亮一次预警
   } catch (err) {
     typingEl.remove();
-    renderMsg('assistant', '（刚才我有点卡住了，你再说一遍好不好？我一直听着。）');
+    renderMsg('assistant', '（刚才我有点卡住了，你再说一遍好不好？我一直在这儿。）');
   }
-
   isTyping = false;
   sendBtn.disabled = false;
   inputEl.focus();
 }
 
+function showCrisis() {
+  crisisBar.style.display = 'block';
+  crisisBar.innerHTML = '<b>🆘 慢一点，先停下。我真的很担心你。</b><br>你现在的难过不是你的错。做几次深呼吸，然后——找一个你信任的大人，告诉他你现在需要他。别一个人扛。';
+  setTimeout(() => { crisisBar.style.display = 'none'; }, 15000);
+}
+
 // ================= 调用 DeepSeek =================
 async function callDeepSeek(msgs) {
-  const key = API_KEY;
-
   const resp = await fetch(API_URL, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer ' + key
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      messages: msgs,
-      temperature: 0.8,
-      max_tokens: 800,
-      stream: false
-    })
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + API_KEY },
+    body: JSON.stringify({ model: MODEL, messages: msgs, temperature: 0.8, max_tokens: 800, stream: false })
   });
-
   if (!resp.ok) {
-    const errText = await resp.text();
-    throw new Error('API error: ' + resp.status + ' ' + errText);
+    const t = await resp.text();
+    throw new Error('API ' + resp.status + ' ' + t);
   }
-
   const data = await resp.json();
   return data.choices?.[0]?.message?.content || '（我有点走神了，再说一次？）';
 }
 
-// ================= 输入框自适应 =================
+// ================= 情绪打分 =================
+function openMeter() {
+  meter.classList.add('show');
+}
+function submitMeter() {
+  const v = parseInt(meterRange.value);
+  meter.classList.remove('show');
+  openChat('chat');
+  let openline = '';
+  if (v <= 3) openline = `我给自己打了个 ${v} 分，心里挺难受的。`;
+  else if (v <= 6) openline = `我给自己打了个 ${v} 分，说不上好也说不上坏。`;
+  else openline = `我给自己打了个 ${v} 分，还算可以。`;
+  renderMsg('assistant', `我记下啦，你现在是 ${v} 分。\n\n${v <= 4 ? '听起来不太舒服。' : '谢谢你愿意说出来。'}愿意再多跟我说说，是因为什么吗？`);
+  messages.push({ role: 'user', content: openline });
+  messages.push({ role: 'assistant', content: `我记下啦，你现在是 ${v} 分。如果愿意，多跟我说说是怎么了？` });
+}
+meterRange.addEventListener('input', () => { meterVal.textContent = meterRange.value; });
+
+// ================= 输入框 =================
 inputEl.addEventListener('input', () => {
   inputEl.style.height = 'auto';
   inputEl.style.height = Math.min(inputEl.scrollHeight, 110) + 'px';
 });
 inputEl.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    send();
-  }
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
 });
-
-// ================= 初始化引导芯片 =================
-function renderChips(assistantMsg) {
-  const chips = ['跟同学有点别扭','老师好像不喜欢我','不想去学校','就是莫名想哭'];
-  const wrap = document.createElement('div');
-  wrap.className = 'hint-chips';
-  chips.forEach(c => {
-    const chip = document.createElement('div');
-    chip.className = 'chip';
-    chip.textContent = c;
-    chip.onclick = () => {
-      inputEl.value = c;
-      send();
-    };
-    wrap.appendChild(chip);
-  });
-  chatEl.appendChild(wrap);
-}
-
-// 修正 addMsg 冗余，用 renderMsg
-function init() {
-  // 渲染开场
-  messages.slice(1).forEach(m => {
-    if (m.role === 'assistant') renderMsg('assistant', m.content);
-  });
-  renderChips();
-  scrollBottom();
-}
-
-init();
 </script>
 </body>
 </html>
