@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -170,10 +170,10 @@
 
 <script>
 // ================= 配置 =================
-// DeepSeek API Key 由用户首次使用时保存到手机本地（localStorage），不上传到服务器
+// DeepSeek API Key 直接内置（自用场景）
 const API_URL = 'https://api.deepseek.com/chat/completions';
 const MODEL = 'deepseek-chat';
-const KEY_STORAGE = 'sd_key';
+const API_KEY = 'sk-ec0c1658cd064046ac4e734530df9c99';
 
 // ================= 人设 =================
 const SYSTEM_PROMPT = `你是「小树洞」，一个温柔、耐心、特别懂高敏感青少年的陪伴者。
@@ -281,11 +281,7 @@ async function send() {
 
 // ================= 调用 DeepSeek =================
 async function callDeepSeek(msgs) {
-  const key = localStorage.getItem(KEY_STORAGE);
-  if (!key) {
-    showSetup();
-    throw new Error('no key');
-  }
+  const key = API_KEY;
 
   const resp = await fetch(API_URL, {
     method: 'POST',
@@ -321,26 +317,6 @@ inputEl.addEventListener('keydown', (e) => {
     e.preventDefault();
     send();
   }
-});
-
-// ================= 隐藏设置入口（首次配置 API Key） =================
-function showSetup() {
-  const key = prompt('首次使用需要设置密钥\n（请输入接入密钥，只需设置一次，保存在本机，不会上传）');
-  if (key && key.trim()) {
-    localStorage.setItem(KEY_STORAGE, key.trim());
-    alert('设置成功，重新发送刚才的话试试吧');
-  }
-}
-
-// 点击顶部标题 5 次重新打开设置（给家长用）
-let titleTap = 0;
-document.querySelector('.topbar .title').addEventListener('click', () => {
-  titleTap++;
-  if (titleTap >= 5) {
-    titleTap = 0;
-    showSetup();
-  }
-  setTimeout(() => { titleTap = 0; }, 2000);
 });
 
 // ================= 初始化引导芯片 =================
